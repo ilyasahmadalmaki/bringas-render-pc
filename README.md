@@ -14,9 +14,28 @@
 
 ## ⚡ Apa ini?
 
-**Bringas Render PC** adalah aplikasi desktop Windows (Python + Tkinter, stdlib only) untuk menggabungkan **video + audio** menjadi video siap upload YouTube, dengan kualitas audio terbaik.
+**Bringas Render** adalah aplikasi desktop Windows untuk menggabungkan **video + audio** menjadi video siap upload YouTube, dengan kualitas audio terbaik.
 
 Contoh: video 1 menit (seamless loop) + audio 1 jam → video output 1 jam. Atau: folder berisi klip-klip pendek 2–10 detik + folder lagu → video panjang otomatis.
+
+## 🍎 v2.0.0 — Electron, Apple Liquid Glass (2026-12-18)
+
+Versi baru ditulis ulang pakai **Electron + Node**, tampilan **Apple Liquid Glass** satu keluarga dengan BRINGAS SHORT/CUT. Installer `.exe` **sudah termasuk semuanya** — ffmpeg dan ffprobe ada di dalam installer, **tidak perlu install apa pun lagi**, tinggal double-click installer, lalu double-click ikon BRINGAS RENDER.
+
+Semua fitur v1 ikut pindah utuh, plus baru:
+
+- **Video Intro opsional** — pilihan *pakai audio intro* (intro bunyi, musik mulai setelah intro, total = intro + audio penuh) atau musik jalan dari detik 0 di bawah visual intro (total = durasi audio). Musik tidak pernah kepotong, durasi selalu mengikuti sumber audio.
+- **Antrean task** — susun banyak projek, render berurutan. Selagi render jalan, form tetap bebas dipakai untuk setting projek berikutnya. Ada estimasi ukuran antrean, bersihkan antrean, dan **auto shutdown** (PC mati sendiri sesudah antrean habis, hitung mundur 60 detik bisa dibatalkan).
+- **Drag & drop** file/folder langsung ke jendela app.
+- Slider transparansi + blur glass dan tema gelap/terang di Settings.
+
+Source v2 ada di folder [`electron/`](electron/). Build installer Windows: `npm install` lalu `npm run dist` (ffmpeg.exe + ffprobe.exe dari paket essentials gyan.dev ditaruh di `electron/bin/` sebelum build, lalu ikut ter-bundle ke installer).
+
+---
+
+## 🐍 v1 — Python + Tkinter (legacy)
+
+Dokumentasi di bawah ini untuk versi Python lama (v1.3.1). Masih jalan, tapi pengembangan lanjut di v2 Electron.
 
 ## 🚀 Setup 1 Klik (untuk yang awam)
 

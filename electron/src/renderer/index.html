@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRINGAS RENDER</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="#fff"/></svg>
+    </div>
+    <div class="brand-text">
+      <div class="brand-name">BRINGAS RENDER</div>
+      <div class="brand-version" id="brand-version">v2.0.0</div>
+    </div>
+  </div>
+  <nav class="menu" id="menu">
+    <button class="menu-item is-active" data-view="render">Render</button>
+    <button class="menu-item" data-view="antrean">Antrean <span class="menu-badge" id="queue-badge" hidden>0</span></button>
+    <button class="menu-item" data-view="settings">Settings</button>
+  </nav>
+  <div class="topbar-actions">
+    <span class="ffmpeg-pill" id="ffmpeg-pill" title="ffmpeg sudah termasuk di dalam app">ffmpeg termasuk</span>
+    <button class="ghost-btn theme-btn" id="theme-btn" title="Ganti tema">◐</button>
+  </div>
+</header>
+
+<main class="content">
+  <!-- ================= RENDER ================= -->
+  <section class="view is-active" id="view-render">
+    <div class="render-grid">
+      <div class="col">
+        <div class="card">
+          <div class="card-head">
+            <h2>Video Utama</h2>
+            <div class="segmented" id="video-mode">
+              <button data-mode="file" class="is-active">1 File</button>
+              <button data-mode="folder">Folder</button>
+            </div>
+          </div>
+          <div class="dropzone" id="video-drop">
+            <div class="dropzone-icon">🎬</div>
+            <div class="dropzone-text" id="video-drop-text">Seret file video ke sini, atau klik untuk pilih</div>
+            <div class="dropzone-sub" id="video-drop-sub">Video seamless loop, mode copy, tidak di-re-encode</div>
+          </div>
+          <div class="row">
+            <input type="text" id="video-path" placeholder="Belum ada video dipilih" readonly>
+            <button class="ghost-btn" id="video-browse">Browse</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Video Intro <span class="optional">opsional</span></h2>
+            <label class="switch-wrap">
+              <span>Pakai audio intro</span>
+              <span class="switch"><input type="checkbox" id="intro-audio"><span class="track"></span></span>
+            </label>
+          </div>
+          <div class="dropzone small" id="intro-drop">
+            <div class="dropzone-icon">✨</div>
+            <div class="dropzone-text" id="intro-drop-text">Seret file intro ke sini, atau klik untuk pilih</div>
+            <div class="dropzone-sub" id="intro-drop-sub">Tanpa intro juga boleh, kosongkan saja</div>
+          </div>
+          <div class="row">
+            <input type="text" id="intro-path" placeholder="Tidak pakai intro" readonly>
+            <button class="ghost-btn" id="intro-browse">Browse</button>
+            <button class="ghost-btn" id="intro-clear">Hapus</button>
+          </div>
+          <p class="hint" id="intro-hint">Musik jalan dari detik 0 di bawah visual intro.</p>
+        </div>
+
+        <div class="card">
+          <h2>Opsi Render</h2>
+          <div class="option-list">
+            <label class="option-row">
+              <span class="option-text"><strong>Mode Cepat</strong><small>Loudnorm satu pass, render lebih cepat</small></span>
+              <span class="switch"><input type="checkbox" id="opt-fast"><span class="track"></span></span>
+            </label>
+            <label class="option-row">
+              <span class="option-text"><strong>GPU</strong><small>NVENC / Quick Sync / AMF kalau tersedia</small></span>
+              <span class="switch"><input type="checkbox" id="opt-gpu" checked><span class="track"></span></span>
+            </label>
+            <label class="option-row">
+              <span class="option-text"><strong>Normalize -14 LUFS</strong><small>WAV/FLAC saja, MP3 tetap copy</small></span>
+              <span class="switch"><input type="checkbox" id="opt-normalize" checked><span class="track"></span></span>
+            </label>
+            <label class="option-row">
+              <span class="option-text"><strong>Timestamp otomatis</strong><small>File chapters .txt buat deskripsi YouTube</small></span>
+              <span class="switch"><input type="checkbox" id="opt-timestamps" checked><span class="track"></span></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card audio-card">
+          <div class="card-head">
+            <h2>Audio</h2>
+            <div class="segmented" id="audio-mode">
+              <button data-mode="file">1 File</button>
+              <button data-mode="folder" class="is-active">Folder</button>
+            </div>
+          </div>
+
+          <div id="audio-file-pane" hidden>
+            <div class="dropzone small" id="audio-drop">
+              <div class="dropzone-icon">🎵</div>
+              <div class="dropzone-text" id="audio-drop-text">Seret file audio ke sini, atau klik untuk pilih</div>
+              <div class="dropzone-sub">MP3 di-copy, WAV/FLAC di-normalize -14 LUFS</div>
+            </div>
+            <div class="row">
+              <input type="text" id="audio-path" placeholder="Belum ada audio dipilih" readonly>
+              <button class="ghost-btn" id="audio-browse">Browse</button>
+            </div>
+          </div>
+
+          <div id="audio-folder-pane">
+            <div class="row wrap">
+              <button class="secondary-btn" id="audio-add-folder">＋ Tambah Folder</button>
+              <button class="ghost-btn" id="audio-refresh">↻ Refresh</button>
+              <label class="switch-wrap inline">
+                <span>Acak urutan</span>
+                <span class="switch"><input type="checkbox" id="audio-random" checked><span class="track"></span></span>
+              </label>
+            </div>
+            <div class="audio-list" id="audio-list" tabindex="0"></div>
+            <div class="row wrap audio-tools">
+              <span class="hint" id="audio-summary">Belum ada lagu. Tambah folder musik dulu.</span>
+            </div>
+            <div class="row wrap">
+              <label class="inline-label">Jumlah lagu dipakai
+                <input type="number" id="pick-count" min="1" placeholder="semua">
+              </label>
+              <button class="ghost-btn" id="pick-random">🎲 Pilih Acak</button>
+              <button class="btn-danger" id="audio-delete">Hapus dari List</button>
+            </div>
+            <p class="hint">📌 Pin = lagu selalu di depan sesuai urutan pin. Hapus dari list tidak menghapus file di folder.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Output</h2>
+          <label>Folder simpan</label>
+          <div class="row">
+            <input type="text" id="output-dir" placeholder="Pilih folder simpan hasil render" readonly>
+            <button class="ghost-btn" id="output-browse">Browse</button>
+          </div>
+          <label>Nama output (.mp4)</label>
+          <input type="text" id="output-name" placeholder="Kosongkan untuk nama otomatis">
+          <p class="hint">Nama yang sudah ada tidak ditimpa, otomatis jadi (1), (2), dan seterusnya.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ANTREAN ================= -->
+  <section class="view" id="view-antrean">
+    <div class="view-head">
+      <div>
+        <h1>Daftar Antrean</h1>
+        <p class="sub" id="queue-estimate">Estimasi: 0 MB (antrean kosong)</p>
+      </div>
+      <div class="row">
+        <button class="ghost-btn" id="queue-clear-finished">Hapus Selesai</button>
+        <button class="ghost-btn" id="queue-clear">Bersihkan Antrean</button>
+      </div>
+    </div>
+    <div class="card table-card">
+      <table class="queue-table">
+        <thead>
+          <tr>
+            <th>Nama Output</th><th>Audio</th><th>Mode</th>
+            <th>Status</th><th class="th-progress">Progress</th><th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="queue-body"></tbody>
+      </table>
+      <div class="empty-state" id="queue-empty">Antrean kosong. Atur render di tab Render, lalu klik Tambah ke Antrean.</div>
+    </div>
+    <div class="card log-card">
+      <h2>Log</h2>
+      <div class="log-box" id="log-box"></div>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section class="view" id="view-settings">
+    <h1>Settings</h1>
+    <p class="sub">Tampilan Liquid Glass, atur sesukamu.</p>
+    <div class="card">
+      <h2>Kaca</h2>
+      <label>Transparansi glass</label>
+      <div class="glass-slider-row">
+        <input type="range" id="glass-alpha" min="0" max="90" step="1">
+        <span class="glass-slider-val" id="glass-alpha-val">75%</span>
+      </div>
+      <label>Blur glass</label>
+      <div class="glass-slider-row">
+        <input type="range" id="glass-blur" min="0" max="40" step="1">
+        <span class="glass-slider-val" id="glass-blur-val">20px</span>
+      </div>
+      <label class="option-row" style="margin-top:14px">
+        <span class="option-text"><strong>Tema terang</strong><small>Matikan untuk tema gelap</small></span>
+        <span class="switch"><input type="checkbox" id="theme-light"><span class="track"></span></span>
+      </label>
+    </div>
+    <div class="card">
+      <h2>Tentang</h2>
+      <p class="hint" id="about-text">BRINGAS RENDER — semua sudah termasuk di dalam app, termasuk ffmpeg. Tidak perlu install apa pun lagi.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="actionbar">
+  <div class="actionbar-status" id="actionbar-status">Siap. Atur render, tambah ke antrean, lalu Render Semua.</div>
+  <label class="switch-wrap">
+    <span>Auto shutdown</span>
+    <span class="switch"><input type="checkbox" id="auto-shutdown"><span class="track"></span></span>
+  </label>
+  <button class="btn-danger" id="queue-cancel" hidden>✕ Batal</button>
+  <button class="secondary-btn big" id="add-to-queue">＋ Tambah ke Antrean</button>
+  <button class="submit-btn" id="render-all">▶ Render Semua Antrean</button>
+</footer>
+
+<div id="modal-backdrop" hidden>
+  <div class="modal">
+    <h3>PC akan mati dalam <span id="shutdown-count">60</span> detik</h3>
+    <p>Antrean selesai dan auto shutdown aktif.</p>
+    <div class="row modal-actions">
+      <button class="secondary-btn big" id="shutdown-cancel">Batalkan Shutdown</button>
+    </div>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
